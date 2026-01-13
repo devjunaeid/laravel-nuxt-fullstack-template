@@ -1,0 +1,74 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    container_name: ${DB_HOST:-laravel_api_db}
+    environment:
+      - POSTGRES_DB=${DB_DATABASE:-my_saas}
+      - POSTGRES_USER=${DB_USERNAME:-root}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-password}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  laravel-app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env
+    image: laravel-api-backend
+    container_name: ${LARAVEL_DEV_CONTAINER_NAME:-laravel-dev-env}
+    working_dir: /var/www/html
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/var/www/html:Z
+    depends_on:
+      - db
+    command: >
+      sh -c "
+      set -e;
+      if [ ! -d vendor ]; then
+        echo 'Installing composer dependencies...';
+        composer install;
+      fi;
+      if [ ! -d node_modules ]; then
+        echo 'Installing npm dependencies...';
+        npm ci
+      fi;
+      echo 'Backend Container ready.';
+      tail -f /dev/null
+      "
+  nuxt-app:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    env_file:
+      - ./frontend/.env
+    image: nuxt-local-dev
+    container_name: ${NUXT_DEV_CONTAINER_NAME:-nuxt-dev-env}
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app:Z
+    # networks:
+    #   - fullstack
+    command: >
+      sh -c "
+      set -e;
+      if [ ! -d node_modules ]; then
+        echo 'Installing npm dependencies...';
+        npm ci
+      fi;
+      echo 'Nuxt Dev Container ready.';
+      tail -f /dev/null
+      "
+volumes:
+  pgdata:

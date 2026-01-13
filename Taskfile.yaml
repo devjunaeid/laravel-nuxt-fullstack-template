@@ -1,0 +1,105 @@
+version: "3"
+
+vars:
+  AUTHOR: Thamid Junaeid(devjunaeid)
+
+  #Composer Service name
+  BES: laravel-app # Backend Container Service.
+  FES: nuxt-app # Frontend Container Service.
+  DBS: db # Database Container Service.
+
+tasks:
+  default:
+    desc: Print a greeting message
+    cmds:
+      - echo "Author - {{.AUTHOR}}"
+    silent: true
+
+  cbuild:
+    desc: Up and Build
+    cmds:
+      - podman-compose up --build
+    silent: true
+  cup:
+    desc: Start all containers
+    cmds:
+      - podman-compose up
+    silent: true
+
+  cup-d:
+    desc: Start all containers in deattach mode.
+    cmds:
+      - podman-compose up -d
+    silent: true
+  cdown:
+    desc: Stop all containers
+    cmds:
+      - podman-compose down
+    silent: true
+
+  # Usage: task artisan -- migrate
+  artisan:
+    desc: Run artisan commands
+    cmds:
+      - podman-compose exec {{.BES}} php artisan {{.CLI_ARGS}}
+    silent: true
+
+  #Usage: task bserve.
+  bserve:
+    desc: Run backend with hot-reload.(visit localhost:8000)
+    cmds:
+      - podman-compose exec {{.BES}} php artisan octane:start --host=0.0.0.0 --port=8000 --watch
+    silent: true
+
+  # Usage: task npm -- install
+  npm:
+    desc: Run npm commands in the frontend
+    cmds:
+      - podman-compose exec {{.FES}} npm {{.CLI_ARGS}}
+    silent: true
+  # Frontend dev server.
+  fdev:
+    desc: Run dev server (localhost:3000).
+    cmds:
+      - podman-compose exec {{.FES}} npm run dev
+    silent: true
+  # Frontend build with arguments`.
+  fbuild:
+    desc: Run build with optional arguments `task build -- {your args (if any)}`.
+    cmds:
+      - podman-compose exec {{.FES}} npm run build {{.CLI_ARGS}}
+    silent: true
+
+  # Frontend: local preview.
+  fpreview:
+    desc: Run preview(to run this command build you project first) does not support hot-reload.
+    cmds:
+      - podman-compose exec {{.FES}} node .output/server/index.mjs
+    silent: true
+
+  # Usage: task sh -- laravel-app
+  sh:
+    desc: Open a shell in a service
+    cmds:
+      - podman-compose exec {{.CLI_ARGS}} sh
+    silent: true
+  bsh:
+    desc: Open a shell in the backend service
+    cmds:
+      - podman-compose exec {{.BES}} sh
+    silent: true
+  fsh:
+    desc: Open a shell in the frontend service
+    cmds:
+      - podman-compose exec {{.FES}} sh
+    silent: true
+  dsh:
+    desc: Open a shell in the database service
+    cmds:
+      - podman-compose exec {{.DBS}} sh
+    silent: true
+  psql:
+    desc: Open psql in current database.
+    cmds:
+      - podman-compose exec {{.DBS}} sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+    silent: true

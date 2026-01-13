@@ -1,0 +1,60 @@
+version: '3'
+
+vars:
+  AUTHOR: Thamid Junaeid(devjunaeid)
+
+  #Composer Service name
+  BCS: laravel-app # Backend Container Service.
+
+
+tasks:
+  default:
+    desc: Print a greeting message
+    cmds:
+      - echo "Author - {{.AUTHOR}}"
+    silent: true
+
+  cbuild:
+    desc: Up and Build
+    cmds:
+      - podman-compose up --build
+    silent: true
+  cup:
+    desc: Start all containers
+    cmds:
+      - podman-compose up
+    silent: true
+
+  cup-d:
+    desc: Start all containers in deattach mode.
+    cmds:
+      - podman-compose up -d
+    silent: true
+  cdown:
+    desc: Stop all containers
+    cmds:
+      - podman-compose down
+    silent: true
+
+  # Usage: task pa -- migrate
+  pa:
+    desc: Run artisan commands (accepts arguments).
+    summary: |
+      Use `--` to specify arguments.
+      Ex. `task pa route:list` = `php artisan route:list`
+    cmds:
+      - podman-compose exec {{.BCS}} php artisan {{.CLI_ARGS}}
+    silent: true
+
+  pa-serve:
+    desc: Run project [Equivalent:- php artisan serve].
+    cmds:
+      - podman-compose exec {{.BCS}} php artisan octane:start --host=0.0.0.0 --port=8000 --watch
+    silent: true
+
+  # Usage: task sh - to load bash inside container.
+  sh:
+    desc: Open a bash inside dev container.
+    cmds:
+      - podman-compose exec {{.BCS}} bash
+    silent: true

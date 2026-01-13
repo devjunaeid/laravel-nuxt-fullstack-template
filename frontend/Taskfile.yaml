@@ -1,0 +1,70 @@
+version: '3'
+
+vars:
+  AUTHOR: Thamid Junaeid(devjunaeid)
+
+  #Composer Service name
+  SERVICE: nuxt-app # Backend Container Service.
+
+
+tasks:
+  default:
+    desc: Print a greeting message
+    cmds:
+      - echo "Author - {{.AUTHOR}}"
+    silent: true
+
+  cbuild:
+    desc: Up and Build
+    cmds:
+      - podman-compose up --build
+    silent: true
+  cup:
+    desc: Start all containers
+    cmds:
+      - podman-compose up
+    silent: true
+  cup-d:
+    desc: Start all containers in deattach mode.
+    cmds:
+      - podman-compose up -d
+    silent: true
+  cdown:
+    desc: Stop all containers
+    cmds:
+      - podman-compose down
+    silent: true
+
+  # Frontend dev server.
+  dev:
+    desc: Run dev server (localhost:3000).
+    cmds:
+      - podman-compose exec {{.SERVICE}} npm run dev
+    silent: true
+  # Frontend build with arguments`.
+  build:
+    desc: Run build with optional arguments `task build -- {your args (if any)}`.
+    cmds:
+      - podman-compose exec {{.SERVICE}} npm run build {{.CLI_ARGS}}
+    silent: true
+
+  # Frontend: local preview.
+  preview:
+    desc: Run preview(to run this command build you project first) does not support hot-reload.
+    cmds:
+      - podman-compose exec {{.SERVICE}} node .output/server/index.mjs
+    silent: true
+
+  # Usage: task npm -- {your arguments} to run npm commnad.
+  npm:
+    desc: Run npm commands inside dev container.
+    cmds:
+      - podman-compose exec {{.SERVICE}} npm {{.CLI_ARGS}} 
+    silent: true
+
+  # Usage: task sh - to load bash inside container.
+  sh:
+    desc: Open a bash inside dev container.
+    cmds:
+      - podman-compose exec {{.SERVICE}} bash
+    silent: true
